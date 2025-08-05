@@ -41,13 +41,15 @@ clone-it
 1. **Menu Interface**: The script presents a clean, colored menu asking "What are we cloning today?"
 2. **Domain Input**: Enter the domain you want to clone (e.g., `example.com`)
 3. **Validation**: The script validates the domain format
-4. **Directory Creation**: Creates `projects/domain.com/` folder structure
-5. **Cloning Process**: Runs the wget command with optimal parameters:
+4. **Link Conversion Option**: Choose whether to convert internal links to .html extension
+5. **Directory Creation**: Creates `projects/domain.com/` folder structure
+6. **Cloning Process**: Runs the wget command with optimal parameters:
    ```bash
    wget --mirror -w 2 -p --html-extension --convert-links https://domain.com/
    ```
-6. **Live Output**: Shows the wget output in real-time within a bordered window
-7. **Completion Menu**: Offers options to:
+7. **Link Processing**: If enabled, converts internal links to work with .html extensions
+8. **Live Output**: Shows the wget output in real-time within a bordered window
+9. **Completion Menu**: Offers options to:
    - Clone another website
    - Open the project folder
    - View project contents
@@ -65,7 +67,8 @@ clone-it
 
 ```
 CLONE-IT/
-├── clone-it.sh        # Main script
+├── clone-it.sh        # Main cloning script
+├── fix-links.sh       # Link conversion utility
 ├── install.sh         # Installation helper
 ├── README.md          # This file
 └── projects/          # Created when first used
@@ -90,12 +93,35 @@ The script uses ANSI color codes for better user experience:
 - 🔴 Red: Error messages
 - 🔷 Cyan: Headers and menus
 
+## Link Conversion Feature
+
+The tool includes a link conversion feature to fix a common issue with cloned websites:
+
+**The Problem**: When wget clones a site, it adds `.html` extensions to files that didn't originally have them. This breaks internal links like `/office-visits` which become `/office-visits.html` but the HTML still links to the original path without the extension.
+
+**The Solution**: When you choose "Y" for "Convert all internal links to .html?", the script will:
+- Scan all HTML files in the cloned site
+- Convert internal links from `/page-name` to `/page-name.html`
+- Handle both absolute and relative links
+- Preserve existing `.html` links unchanged
+- Create backups when using the standalone fix-links utility
+
+### Standalone Link Fixer
+
+For sites already cloned without link conversion, use the separate utility:
+
+```bash
+./fix-links.sh              # Interactive mode
+./fix-links.sh example.com  # Direct mode
+```
+
 ## Tips
 
 - The script is respectful to servers with a 2-second delay between requests
 - Large sites may take considerable time to clone completely
 - Check robots.txt and site terms of service before cloning
 - The cloned site will work offline with converted links
+- Use link conversion if the original site used clean URLs without extensions
 
 ## Troubleshooting
 

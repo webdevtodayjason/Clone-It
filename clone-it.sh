@@ -63,9 +63,33 @@ create_project_dir() {
     return 0
 }
 
+# Function to convert internal links to .html extension
+convert_internal_links() {
+    local project_dir=$1
+    local domain=$2
+    
+    print_colored $BLUE "Converting internal links to .html..."
+    
+    # Find all HTML files and convert internal links
+    find "$project_dir" -type f -name '*.html' -exec sed -i '' \
+        -e "s|href=\"/$domain/\([^\"]*\)\([^\"/.]*\)\"\([ >]\)|href=\"/$domain/\1\2.html\"\3|g" \
+        -e "s|href=\"/\([^\"]*\)\([^\"/.]*\)\"\([ >]\)|href=\"/\1\2.html\"\3|g" \
+        -e "s|src=\"/$domain/\([^\"]*\)\([^\"/.]*\)\"\([ >]\)|src=\"/$domain/\1\2.html\"\3|g" \
+        -e "s|src=\"/\([^\"]*\)\([^\"/.]*\)\"\([ >]\)|src=\"/\1\2.html\"\3|g" \
+        {} \;
+    
+    # Also handle relative links without leading slash
+    find "$project_dir" -type f -name '*.html' -exec sed -i '' \
+        -e "s|href=\"\([^/\"]*[^\"/.]*\)\"\([ >]\)|href=\"\1.html\"\2|g" \
+        {} \;
+    
+    print_colored $GREEN "✓ Internal links converted to .html extension"
+}
+
 # Function to run wget command with live output
 clone_website() {
     local domain=$1
+    local convert_option=$2
     local project_dir="projects/${domain}"
     local url="https://${domain}/"
     
@@ -93,6 +117,12 @@ clone_website() {
     
     if [ $wget_exit_code -eq 0 ]; then
         print_colored $GREEN "✓ Website cloning completed successfully!"
+        
+        # Convert internal links if requested
+        if [ "$convert_option" == "yes" ]; then
+            convert_internal_links "$project_dir" "$domain"
+        fi
+        
         print_colored $GREEN "Files saved to: $project_dir"
     else
         print_colored $RED "✗ An error occurred during cloning (exit code: $wget_exit_code)"
@@ -176,17 +206,26 @@ main_menu() {
         return
     fi
     
-    print_colored $GREEN "✓ Valid domain: $domain"
-    echo
-    
-    # Create project directory
-    if ! create_project_dir "$domain"; then
-        echo
-        echo "Press Enter to return to menu..."
-        read -r
-        main_menu
-        return
-    fi
+            print_colored $GREEN "✓ Valid domain: $domain"
+            echo
+            
+            # Ask to convert internal links
+            echo -n "Convert all internal links to .html? (Y/n): "
+            read -r convert_links
+            if [[ $convert_links =~ ^[Nn]$ ]]; then
+                convert_links="no"
+            else
+                convert_links="yes"
+            fi
+            
+            # Create project directory
+            if ! create_project_dir "$domain"; then
+                echo
+                echo "Press Enter to return to menu..."
+                read -r
+                main_menu
+                return
+            fi
     
     echo
     echo "Ready to clone https://$domain/"
@@ -205,7 +244,7 @@ main_menu() {
     fi
     
     # Start cloning
-    clone_website "$domain"
+    clone_website "$domain" "$convert_links"
     
     # Show completion menu
     show_completion_menu "$domain"
