@@ -1,0 +1,23 @@
+{
+  "name": "clone-it",
+  "version": "1.0.0",
+  "description": "A user-friendly command-line tool for cloning websites using wget with an interactive menu interface.",
+  "main": "clone-playwright.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/webdevtodayjason/Clone-It.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/webdevtodayjason/Clone-It/issues"
+  },
+  "homepage": "https://github.com/webdevtodayjason/Clone-It#readme",
+  "dependencies": {
+    "playwright": "^1.59.1"
+  }
+}

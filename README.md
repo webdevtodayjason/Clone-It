@@ -130,6 +130,75 @@ For sites already cloned without link conversion, use the separate utility:
 **"Permission denied"**: Make sure the script is executable (`chmod +x`)
 **Slow cloning**: This is normal for large sites due to the respectful 2-second delay
 
+## Playwright Edition (bypasses JS challenges)
+
+Some sites sit behind bot-mitigation challenges (Vercel, Cloudflare, etc.) that
+return HTTP 429 to `wget` because it can't execute JavaScript. For those sites,
+use `clone-playwright.js`, which drives a real Chromium browser so the
+challenge solves transparently.
+
+### Setup
+
+```bash
+npm install playwright
+npx playwright install chromium
+```
+
+### Usage
+
+```bash
+node clone-playwright.js <domain> [--max-pages=N] [--headful] [--delay=ms]
+
+# Examples
+node clone-playwright.js example.com
+node clone-playwright.js example.com --max-pages=500
+node clone-playwright.js example.com --headful   # watch it run
+```
+
+### What it does
+
+1. Launches headless Chromium with a real user-agent
+2. BFS-crawls same-origin links from the landing page (cap: `--max-pages`)
+3. Captures every successful response (CSS, JS, images, fonts, …) via the
+   browser network layer and writes it to disk
+4. Saves the rendered post-JS HTML for each page
+5. Rewrites absolute URLs, root-relative paths, and internal links to relative
+   local paths so the mirror works fully offline
+
+### Output
+
+```
+projects/<domain>/<domain>/
+├── index.html
+├── about-us.html
+├── _next/...        # framework assets
+└── ...
+```
+
+### Flags
+
+| Flag | Default | Description |
+|------|---------|-------------|
+| `--max-pages=N` | 200 | Hard cap on pages crawled |
+| `--headful` | off | Show the browser window (debugging) |
+| `--delay=ms` | 500 | Pause after `networkidle` per page |
+
+### Viewing the clone
+
+```bash
+cd projects/<domain>/<domain>
+python3 -m http.server 8000
+# open http://localhost:8000/
+```
+
+### Caveats
+
+- Lazy-loaded / scroll-triggered assets won't be captured unless you add a
+  scroll step in the page loop.
+- URLs with query strings get a hashed suffix in the filename to avoid
+  collisions (notably common with Next.js RSC payloads `?_rsc=...`).
+- Use `--headful` the first time on a new site if anything looks wrong.
+
 ## License
 
 Free to use and modify as needed.
